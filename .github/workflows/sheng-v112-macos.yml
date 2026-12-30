@@ -91,9 +91,13 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3 glslang age
-          LLVM_PREFIX=$(brew --prefix llvm)
-          LLD_PREFIX=$(brew --prefix lld)
+          # macos-26-intel ships Xcode 26.6 plus prebuilt llvm@20, cmake, ninja,
+          # rustup, zstd, openssl@3 and pkgconf. Building unversioned llvm from
+          # source takes hours on Intel, so reuse the image's llvm@20 and only
+          # install lld@20 (which links against it) plus the remaining small tools.
+          brew install lld@20 dtc mtools bison blacktop/tap/ipsw unifdef glslang age
+          LLVM_PREFIX=$(brew --prefix llvm@20)
+          LLD_PREFIX=$(brew --prefix lld@20)
           BISON_PREFIX=$(brew --prefix bison)
           {
             echo "$HOME/.cargo/bin"
