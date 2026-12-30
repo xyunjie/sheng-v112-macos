@@ -18,8 +18,8 @@ permissions:
 
 jobs:
   images:
-    runs-on: macos-26
-    timeout-minutes: 360
+    runs-on: macos-26-intel
+    timeout-minutes: 300
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       UNIXNU_IPSW_JOBS: 16
