@@ -1,0 +1,41 @@
+name: probe macos-26-intel toolchain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - name: Probe preinstalled tools
+        run: |
+          set +e
+          echo "=== uname / xcode ==="
+          uname -a
+          sw_vers
+          ls -d /Applications/Xcode*.app 2>/dev/null
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          echo "=== brew prefixes ==="
+          brew --prefix
+          for f in llvm llvm@20 llvm@21 lld lld@20 lld@21 z3 dtc mtools bison unifdef glslang zstd openssl@3 pkgconf rustup cmake ninja age; do
+            printf '%-14s prefix=' "$f"
+            brew --prefix "$f" 2>/dev/null || echo "(not installed)"
+          done
+          echo "=== commands on PATH ==="
+          for t in clang clang++ llvm-lib llvm-rc llvm-nm llvm-objcopy lld lld-link ld64.lld cmake ninja bison dtc mtools mcopy unifdef zstd openssl pkgconf rustup cargo rustc python3 glslangValidator glslc ipsw age dosfstools mkfs.fat aea compression_tool; do
+            printf '%-18s ' "$t"
+            command -v "$t" || echo MISSING
+          done
+          echo "=== llvm@20 bin ==="
+          L20="$(brew --prefix llvm@20 2>/dev/null)"
+          if [ -n "$L20" ] && [ -d "$L20/bin" ]; then ls "$L20/bin" | tr '\n' ' '; echo; fi
+          echo "=== lld@20 bin ==="
+          D20="$(brew --prefix lld@20 2>/dev/null)"
+          if [ -n "$D20" ] && [ -d "$D20/bin" ]; then ls "$D20/bin" | tr '\n' ' '; echo; fi
+          echo "=== brew list versions ==="
+          brew list --versions | sort
