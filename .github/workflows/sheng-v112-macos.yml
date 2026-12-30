@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   images:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 300
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -178,4 +178,3 @@ jobs:
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "sheng v1.1.2 macOS 27.3 single-boot (run ${GITHUB_RUN_NUMBER})" \
             --notes "$description" "${files[@]}"
-
