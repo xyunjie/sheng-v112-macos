@@ -30,6 +30,24 @@ cd "$workspace/UniXNU"
 ./unixnu fetch --os macos-27
 python3 "$workspace/UniXNU-sheng/scripts/prepare-macos-install.py"
 
+# One-time first-boot image: bake the macOS "Initialize macOS Data and boot"
+# confirmation arguments into the default Boot entry so no keyboard selection
+# is required. Use this image only for the first boot after flashing userdata;
+# data-reset=1 discards the Data overlay on every boot of this image.
+python3 - "$workspace/UniXNU-sheng/board.toml" <<'PY'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+text = path.read_text()
+old = '"aks-data-identity=1", "aks-keybag=1"'
+new = '"aks-data-identity=2", "data-reset=1", "aks-keybag=1"'
+if text.count(old) != 1:
+    raise SystemExit(f'expected exactly one macOS aks identity entry, found {text.count(old)}')
+path.write_text(text.replace(old, new))
+print('patched macOS kernel args for one-time Data initialization')
+PY
+
 # Build boot-<ram_sku>.img, payload.img, kernel.macho, package.manifest.json
 cd "$workspace/UniXNU-sheng"
 scripts/package.sh \
